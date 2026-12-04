@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>მიმოწერა</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --surface-soft: #f9fafb;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #4b5563;
+    --accent-hover: #374151;
+    --bubble-me: #e5e7eb;
+    --bubble-peer: #f9fafb;
+    --danger-soft: #fef2f2;
+    --danger-text: #991b1b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 82vh;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .brand {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--surface-soft); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .stealth-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .content {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  select, input[type="text"], textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .status-bar {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .messages {
+    flex: 1;
+    min-height: 260px;
+    max-height: 52vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fcfcfd;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .msg.me {
+    align-self: flex-end;
+    background: var(--bubble-me);
+  }
+  .msg.peer {
+    align-self: flex-start;
+    background: var(--bubble-peer);
+    border: 1px solid var(--border);
+  }
+  .msg.sys {
+    align-self: center;
+    max-width: 95%;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .composer {
+    display: flex;
+    gap: 8px;
+  }
+  .composer input {
+    flex: 1;
+  }
+  .blocked-screen {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .sheet {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .sheet.active { display: block; }
+  .app.hidden { display: none; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background: #f9fafb; font-weight: 600; }
+  .notice-soft {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div class="brand">მიმოწერა</div>
+    <div class="top-actions">
+      <button class="btn btn-sm hidden" id="blockBtn" onclick="blockCurrentPeer()">დაბლოკვა (24სთ)</button>
+      <button class="btn btn-sm hidden" id="leaveBtn" onclick="endSession()">დასრულება</button>
+      <button class="stealth-dot" id="stealthDot" title="" aria-label=""></button>
+    </div>
+  </div>
+
+  <div class="content" id="setupView">
+    <div class="row">
+      <div class="field">
+        <label for="myGender">თქვენი სქესი</label>
+        <select id="myGender">
+          <option value="female">ქალი</option>
+          <option value="male">კაცი</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="targetGender">სასურველი მოსაუბრე</label>
+        <select id="targetGender">
+          <option value="any">ნებისმიერი</option>
+          <option value="female">ქალი</option>
+          <option value="male">კაცი</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="roomCode">ოთახის კოდი (სურვილისამებრ, საერთო კოდით დასაკავშირებლად)</label>
+      <input type="text" id="roomCode" placeholder="მაგ: 4821" maxlength="24" />
+    </div>
+
+    <div class="field">
+      <label id="captchaLabel" for="captchaInput">დადასტურება</label>
+      <input type="text" id="captchaInput" inputmode="numeric" placeholder="ჩაწერეთ პასუხი" />
+    </div>
+
+    <div class="status-bar" id="setupStatus">მზადაა დასაკავშირებლად.</div>
+
+    <button class="btn btn-primary" id="startBtn" onclick="startConnection()">საუბრის დაწყება</button>
+  </div>
+
+  <div class="content hidden" id="chatView">
+    <div class="status-bar" id="chatStatus">კავშირი...</div>
+    <div class="messages" id="messages"></div>
+    <div class="notice-soft hidden" id="chatNotice"></div>
+    <div class="composer">
+      <input type="text" id="msgInput" placeholder="შეტყობინება..." autocomplete="off" onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="btn btn-primary" onclick="sendMessage()">გაგზავნა</button>
+    </div>
+  </div>
+
+  <div class="blocked-screen hidden" id="restrictedView">
+    წვდომა შეზღუდულია.
+  </div>
+</div>
+
+<div class="sheet" id="workSheet">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong>სამუშაო და საოჯახო აღრიცხვა</strong>
+    <span style="font-size:12px;color:#6b7280;">ნოემბერი / დეკემბერი</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>დასახელება</th>
+        <th>კატეგორია</th>
+        <th>რაოდენობა / თანხა</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>საწვავი და გზის ხარჯი</td><td>ლოგისტიკა</td><td>145.00</td></tr>
+      <tr><td>ნედლეულის შეძენა</td><td>წარმოება</td><td>420.00</td></tr>
+      <tr><td>კომუნალური გადასახადი</td><td>ყოფითი</td><td>88.50</td></tr>
+      <tr><td>საოჯახო შესყიდვები</td><td>სახლი</td><td>112.00</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "mimowera_state_v1";
+  let state = loadState();
+  let peerConn = null;
+  let dataChannel = null;
+  let currentPeerId = null;
+  let currentPeerGender = null;
+  let mySessionGender = "female";
+  let isInitiator = false;
+  let signalTimer = null;
+  let lastMsgAt = 0;
+  let recentTexts = [];
+  let escClicks = 0;
+  let escTimer = null;
+  let tapClicks = 0;
+  let tapTimer = null;
+  let captchaAnswer = 0;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { blockedPeers: {}, restrictedUntil: 0 };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function isRestricted() {
+    return Date.now() < (state.restrictedUntil || 0);
+  }
+
+  function triggerSilentRestriction(minutes = 1440) {
+    state.restrictedUntil = Date.now() + minutes * 60 * 1000;
+    saveState();
+    cleanupPeer();
+    document.getElementById("setupView").classList.add("hidden");
+    document.getElementById("chatView").classList.add("hidden");
+    document.getElementById("blockBtn").classList.add("hidden");
+    document.getElementById("leaveBtn").classList.add("hidden");
+    document.getElementById("restrictedView").classList.remove("hidden");
+  }
+
+  function initCaptcha() {
+    const a = Math.floor(Math.random() * 6) + 2;
+    const b = Math.floor(Math.random() * 5) + 1;
+    captchaAnswer = a + b;
+    document.getElementById("captchaLabel").textContent = `დადასტურება: რამდენია ${a} + ${b}?`;
+    document.getElementById("captchaInput").value = "";
+  }
+
+  function toggleStealth() {
+    const app = document.getElementById("mainApp");
+    const sheet = document.getElementById("workSheet");
+    const isHidden = app.classList.contains("hidden");
+    if (isHidden) {
+      app.classList.remove("hidden");
+      sheet.classList.remove("active");
+    } else {
+      app.classList.add("hidden");
+      sheet.classList.add("active");
+    }
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      escClicks += 1;
+      clearTimeout(escTimer);
+      escTimer = setTimeout(() => { escClicks = 0; }, 500);
+      if (escClicks >= 2) {
+        escClicks = 0;
+        toggleStealth();
+      }
+    }
+  });
+
+  document.getElementById("stealthDot").addEventListener("click", function() {
+    tapClicks += 1;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapClicks = 0; }, 500);
+    if (tapClicks >= 2) {
+      tapClicks = 0;
+      toggleStealth();
+    }
+  });
+
+  function normalizeText(str) {
+    return (str || "")
+      .toLowerCase()
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isAllowedPhoneOnly(raw) {
+    const cleaned = (raw || "").replace(/[\s\-\(\)\.]/g, "");
+    if (/^\+9955\d{8}$/.test(cleaned)) return true;
+    if (/^9955\d{8}$/.test(cleaned)) return true;
+    if (/^5\d{8}$/.test(cleaned)) return true;
+    return false;
+  }
+
+  function mentionsUnderage(text) {
+    const t = normalizeText(text);
+    // Allow explicit clock times like 16:00 or 17:30
+    const withoutClock = t.replace(/\b([01]?\d|2[0-3]):[0-5]\d\b/g, " ");
+
+    const minorWords = [
+      "არასრულწლოვან", "სკოლაში", "სკოლის", "მოსწავლე", "კლასში", "კლასელი",
+      "მე-6", "მე-7", "მე-8", "მე-9", "მე-10", "მე-11", "მე-12",
+      "ექვსი", "შვიდი", "რვა", "ცხრა", "ათი", "თერთმეტი", "თორმეტი",
+      "ცამეტი", "თოთხმეტი", "თხუთმეტი", "თექვსმეტი", "ჩვიდმეტი",
+      "underage", "minor", "school", "high school"
+    ];
+    if (minorWords.some(w => withoutClock.includes(w))) return true;
+
+    // Age phrases or standalone numbers 10..17
+    if (/\b(10|11|12|13|14|15|16|17)\s*(წლის|წლიდან|წლისაა|წლისა|wlis|years?)\b/i.test(withoutClock)) {
+      return true;
+    }
+    if (/\b(10|11|12|13|14|15|16|17)\b/.test(withoutClock)) {
+      // Check if standalone number appears as age / short numeric answer
+      const tokens = withoutClock.split(/[^0-9a-zა-ჰ]+/).filter(Boolean);
+      if (tokens.length <= 3 && tokens.some(tok => /^(10|11|12|13|14|15|16|17)$/.test(tok))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function violatesRules(text, senderGender) {
+    if (isAllowedPhoneOnly(text)) {
+      return { blocked: false };
+    }
+
+    if (mentionsUnderage(text)) {
+      return { blocked: true, silentMinor: true };
+    }
+
+    const t = normalizeText(text);
+    const compact = t.replace(/[^a-zა-ჰ0-9]/g, "");
+
+    // Profanity / threats
+    const badWords = [
+      "ყლე", "პროჭ", "მუტლ", "დედის ტრაკ", "შეგაგინ", "მოგკლავ", "დაგბრიდავ",
+      "გაგასწორებ", "სახეს აგახევ", "ბოზ", "ჩათლახ"
+    ];
+    if (badWords.some(w => t.includes(w.replace(/\s+/g, "")) || compact.includes(w.replace(/\s+/g, "")))) {
+      return { blocked: true, reason: "შეტყობინება დაიბლოკა წესების დარღვევის გამო." };
+    }
+
+    // Money / paid requests
+    const moneyPatterns = [
+      "ფულს", "ფული", "გადმომირიცხ", "ჩამირიცხ", "ანაზღაურ", "სანაცვლოდ",
+      "ლარი", "დოლარი", "ევრო", "ბარათ", "iban", "ge\\d{2}[a-z0-9]{16}", "სპონსორ"
+    ];
+    if (moneyPatterns.some(p => new RegExp(p, "i").test(t))) {
+      return { blocked: true, reason: "ფინანსური ან ანაზღაურების შეთავაზება დაიბლოკა." };
+    }
+
+    // Bank cards (13-19 digits not a single 9-digit mobile)
+    const digitsOnly = t.replace(/\D/g, "");
+    if (digitsOnly.length >= 13 && digitsOnly.length <= 19) {
+      return { blocked: true, reason: "საბანკო მონაცემების გაგზავნა აკრძალულია." };
+    }
+
+    // Links or media/photo requests/sharing
+    if (/(https?:\/\/|www\.|\.ge\/|\.com\/|t\.me\/|instagram\.com|tiktok\.com)/i.test(t)) {
+      return { blocked: true, reason: "ბმულების გაგზავნა დაიბლოკა." };
+    }
+    if (/(ფოტოს გამოგიგზავნ|სურათს გამოგიგზავნ|ფოტო გამოგიგზავნ|სურათი გამოგიგზავნ|ნახე ფოტო|ნახე სურათი)/i.test(t)) {
+      return { blocked: true, reason: "ფოტოების გაგზავნა დაშვებული არ არის." };
+    }
+
+    // Gender flip if entered as female
+    if (senderGender === "female") {
+      if (/(კაცი ვარ|ბიჭი ვარ|მამაკაცი ვარ|სინამდვილეში კაცი|სინამდვილეში ბიჭი)/i.test(t)) {
+        return { blocked: true, reason: "სქესის შეცვლის გამო საუბარი შეწყდა.", disconnect: true };
+      }
+    }
+
+    // Non-traditional intimate offer
+    if (/(არატრადიციულ|გეი|ლესბ|ბისექსუალ|ტრანს|მამაკაცთან სექს|კაცთან სექს|ბიჭთან სექს)/i.test(t)) {
+      return { blocked: true, reason: "შეთავაზება დაიბლოკა." };
+    }
+
+    // Anti-bot repetition check
+    recentTexts.push(t);
+    if (recentTexts.length > 6) recentTexts.shift();
+    const sameCount = recentTexts.filter(x => x === t).length;
+    if (sameCount >= 3) {
+      return { blocked: true, reason: "განმეორებადი შეტყობინებები შეზღუდულია." };
+    }
+
+    return { blocked: false };
+  }
+
+  function showNotice(msg) {
+    const el = document.getElementById("chatNotice");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    setTimeout(() => { el.classList.add("hidden"); }, 3500);
+  }
+
+  function appendMessage(text, kind) {
+    const box = document.getElementById("messages");
+    const div = document.createElement("div");
+    div.className = "msg " + kind;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function isPeerBlocked(peerId) {
+    if (!peerId) return false;
+    const until = state.blockedPeers[peerId] || 0;
+    return Date.now() < until;
+  }
+
+  window.blockCurrentPeer = function() {
+    if (!currentPeerId) return;
+    state.blockedPeers[currentPeerId] = Date.now() + 24 * 60 * 60 * 1000;
+    saveState();
+    appendMessage("მოსაუბრე დაიბლოკა 24 საათით.", "sys");
+    endSession(true);
+  };
+
+  function cleanupPeer() {
+    clearInterval(signalTimer);
+    signalTimer = null;
+    if (dataChannel) {
+      try { dataChannel.close(); } catch (e) {}
+      dataChannel = null;
+    }
+    if (peerConn) {
+      try { peerConn.close(); } catch (e) {}
+      peerConn = null;
+    }
+  }
+
+  window.endSession = function(skipMsg) {
+    cleanupPeer();
+    currentPeerId = null;
+    currentPeerGender = null;
+    recentTexts = [];
+    document.getElementById("chatView").classList.add("hidden");
+    document.getElementById("blockBtn").classList.add("hidden");
+    document.getElementById("leaveBtn").classList.add("hidden");
+    document.getElementById("setupView").classList.remove("hidden");
+    document.getElementById("setupStatus").textContent = skipMsg ? "საუბარი დასრულდა." : "მზადაა დასაკავშირებლად.";
+    initCaptcha();
+  };
+
+  // Free public signaling channel via BroadcastChannel for same-browser tabs + WebRTC setup
+  const localChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("mimowera_rtc_v1") : null;
+  const myClientId = "u_" + Math.random().toString(36).slice(2, 10);
+
+  window.startConnection = async function() {
+    if (isRestricted()) {
+      triggerSilentRestriction();
+      return;
+    }
+    const ans = parseInt(document.getElementById("captchaInput").value.trim(), 10);
+    if (ans !== captchaAnswer) {
+      document.getElementById("setupStatus").textContent = "გთხოვთ სწორად უპასუხოთ დადასტურების კითხვას.";
+      initCaptcha();
+      return;
+    }
+
+    mySessionGender = document.getElementById("myGender").value;
+    const targetGender = document.getElementById("targetGender").value;
+    const room = (document.getElementById("roomCode").value || "default").trim();
+
+    document.getElementById("setupView").classList.add("hidden");
+    document.getElementById("chatView").classList.remove("hidden");
+    document.getElementById("leaveBtn").classList.remove("hidden");
+    document.getElementById("messages").innerHTML = "";
+    document.getElementById("chatStatus").textContent = "მიმდინარეობს მოსაუბრის ძიება...";
+    appendMessage("მოსაუბრის ძიება...", "sys");
+
+    setupWebRTC(room, targetGender);
+  };
+
+  function setupWebRTC(room, targetGender) {
+    cleanupPeer();
+    const config = {
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    };
+    peerConn = new RTCPeerConnection(config);
+
+    peerConn.onicecandidate = (e) => {
+      if (e.candidate && localChannel && currentPeerId) {
+        localChannel.postMessage({
+          type: "ice",
+          room,
+          from: myClientId,
+          to: currentPeerId,
+          candidate: e.candidate
+        });
+      }
+    };
+
+    peerConn.ondatachannel = (e) => {
+      bindChannel(e.channel);
+    };
+
+    if (localChannel) {
+      localChannel.onmessage = async (ev) => {
+        const msg = ev.data || {};
+        if (msg.room !== room || msg.from === myClientId) return;
+        if (isPeerBlocked(msg.from)) return;
+
+        if (msg.type === "hello") {
+          const genderOk = (targetGender === "any" || targetGender === msg.gender);
+          const reverseOk = (msg.wantGender === "any" || msg.wantGender === mySessionGender);
+          if (genderOk && reverseOk && !currentPeerId) {
+            currentPeerId = msg.from;
+            currentPeerGender = msg.gender;
+            isInitiator = true;
+            document.getElementById("blockBtn").classList.remove("hidden");
+            const dc = peerConn.createDataChannel("chat");
+            bindChannel(dc);
+            const offer = await peerConn.createOffer();
+            await peerConn.setLocalDescription(offer);
+            localChannel.postMessage({
+              type: "offer",
+              room,
+              from: myClientId,
+              to: currentPeerId,
+              gender: mySessionGender,
+              sdp: peerConn.localDescription
+            });
+          }
+        } else if (msg.type === "offer" && msg.to === myClientId && !currentPeerId) {
+          currentPeerId = msg.from;
+          currentPeerGender = msg.gender;
+          document.getElementById("blockBtn").classList.remove("hidden");
+          await peerConn.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          const answer = await peerConn.createAnswer();
+          await peerConn.setLocalDescription(answer);
+          localChannel.postMessage({
+            type: "answer",
+            room,
+            from: myClientId,
+            to: currentPeerId,
+            sdp: peerConn.localDescription
+          });
+        } else if (msg.type === "answer" && msg.to === myClientId && msg.from === currentPeerId) {
+          await peerConn.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        } else if (msg.type === "ice" && msg.to === myClientId && msg.from === currentPeerId && msg.candidate) {
+          try { await peerConn.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch (e) {}
+        } else if (msg.type === "bye" && msg.from === currentPeerId) {
+          appendMessage("მოსაუბრემ დატოვა საუბარი.", "sys");
+          endSession(true);
+        }
+      };
+
+      signalTimer = setInterval(() => {
+        if (!currentPeerId) {
+          localChannel.postMessage({
+            type: "hello",
+            room,
+            from: myClientId,
+            gender: mySessionGender,
+            wantGender: targetGender
+          });
+        }
+      }, 1000);
+    }
+  }
+
+  function bindChannel(dc) {
+    dataChannel = dc;
+    dataChannel.onopen = () => {
+      document.getElementById("chatStatus").textContent = "დაკავშირებულია";
+      appendMessage("კავშირი დამყარდა.", "sys");
+    };
+    dataChannel.onclose = () => {
+      appendMessage("კავშირი გაითიშა.", "sys");
+    };
+    dataChannel.onmessage = (ev) => {
+      const incoming = String(ev.data || "");
+      const check = violatesRules(incoming, currentPeerGender);
+      if (check.silentMinor) {
+        return;
+      }
+      if (check.blocked) {
+        if (check.disconnect) {
+          appendMessage(check.reason, "sys");
+          endSession(true);
+        }
+        return;
+      }
+      appendMessage(incoming, "peer");
+    };
+  }
+
+  window.sendMessage = function() {
+    if (isRestricted()) {
+      triggerSilentRestriction();
+      return;
+    }
+    const input = document.getElementById("msgInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const now = Date.now();
+    if (now - lastMsgAt < 900) {
+      showNotice("გთხოვთ შეანელოთ გაგზავნის სიხშირე.");
+      return;
+    }
+    lastMsgAt = now;
+
+    const check = violatesRules(text, mySessionGender);
+    if (check.silentMinor) {
+      input.value = "";
+      triggerSilentRestriction();
+      return;
+    }
+    if (check.blocked) {
+      showNotice(check.reason);
+      if (check.disconnect) {
+        endSession(true);
+      }
+      return;
+    }
+
+    appendMessage(text, "me");
+    input.value = "";
+
+    if (dataChannel && dataChannel.readyState === "open") {
+      dataChannel.send(text);
+    } else {
+      appendMessage("მოსაუბრე ჯერ არ არის დაკავშირებული (შეგიძლიათ შეამოწმოთ ფილტრები და ოთახის კოდი).", "sys");
+    }
+  };
+
+  if (isRestricted()) {
+    triggerSilentRestriction();
+  } else {
+    initCaptcha();
+  }
+})();
+</script>
+</body>
+</html>
